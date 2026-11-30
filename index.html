@@ -155,8 +155,6 @@ function summary(){
   return rows;
 }
 
-const answer = () => "Моя відповідь 💌\n" + summary().map(r => r[0]+": "+r[1]).join("\n");
-
 const screens = [
   () => `<h1 tabindex="-1">${CONFIG.name?esc(CONFIG.name)+", є":"Є"} одна пропозиція</h1>
     <div class="ticket hero"><strong>Квиток на двох</strong><div class="tear"></div><p>День, час і план обираєш ти. Організацію беру на себе.</p></div>
@@ -207,7 +205,6 @@ const screens = [
     const tg = CONFIG.telegram
       ? `https://t.me/${CONFIG.telegram}?text=${enc("Моя відповідь 💌\n"+text)}`
       : `https://t.me/share/url?url=${enc("Моя відповідь 💌")}&text=${enc(text)}`;
-    const app = `tg://resolve?domain=${CONFIG.telegram}&text=${enc(answer())}`;
     const [h,m] = s.time.split(":").map(Number);
     const a = parse(s.day); a.setHours(h,m);
     const b = new Date(a.getTime()+2*3600000);
@@ -215,13 +212,9 @@ const screens = [
     const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Наш план: "+planText())}&dates=${stamp(a)}/${stamp(b)}&ctz=Europe/Warsaw&details=${enc(text)}`;
     return head("Чудовий вибір!","Залишилося надіслати відповідь, інакше вона до мене не дійде.") +
       `<div class="ticket" style="--cut:46%"><span class="stamp">ВИРІШЕНО</span><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>
-       <a class="btn main" href="${esc(tg)}" target="_blank" rel="noopener" data-do="send">Надіслати відповідь у Telegram</a>
-       <p class="muted" id="hint">Не відправляється? Спробуй один зі способів нижче.</p>
-       ${CONFIG.telegram?`<a class="btn ghost" href="${esc(app)}">Відкрити застосунок Telegram</a>`:""}
-       ${navigator.share?`<button type="button" class="btn ghost" data-do="share">Поділитися іншим способом</button>`:""}
+       <a class="btn main" href="${esc(tg)}" target="_blank" rel="noopener">Надіслати відповідь у Telegram</a>
        <button type="button" class="btn ghost" data-do="copy">${s.copied?"Скопійовано":"Скопіювати відповідь"}</button>
        ${s.copyFail?`<p class="muted">Не вдалося скопіювати. Виділи текст нижче вручну.</p><pre>${esc(text)}</pre>`:""}
-       ${CONFIG.telegram?`<p class="muted">Скопійовану відповідь можна надіслати мені вручну: <b>@${CONFIG.telegram}</b></p>`:""}
        <a class="btn ghost" href="${esc(cal)}" target="_blank" rel="noopener">Додати в Google Календар</a>
        <button type="button" class="btn ghost" data-do="edit">Змінити вибір</button>`;
   }
@@ -275,19 +268,10 @@ document.addEventListener("click", e => {
   if (act==="back") return go(s.step-1);
   if (act==="go") return go(Number(v));
   if (act==="edit") return go(1);
-  if (act==="send"){
-    // без перемальовування, щоб посилання спрацювало
-    const done = () => { const el = $("hint"); if (el) el.textContent = `Відповідь скопійовано. Якщо повідомлення не з'явилося, встав її в чат @${CONFIG.telegram}.`; };
-    try { navigator.clipboard.writeText(answer()).then(done, () => {}); } catch (err) {}
-    return;
-  }
-  if (act==="share"){
-    try { navigator.share({text:answer()}).catch(() => {}); } catch (err) {}
-    return;
-  }
   if (act==="copy"){
+    const text = "Моя відповідь 💌\n" + summary().map(r => r[0]+": "+r[1]).join("\n");
     const fail = () => { s.copyFail = true; render(); };
-    try { navigator.clipboard.writeText(answer()).then(() => { s.copied = true; render(); }, fail); }
+    try { navigator.clipboard.writeText(text).then(() => { s.copied = true; render(); }, fail); }
     catch (err) { fail(); }
     return;
   }
