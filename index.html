@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Есть одно предложение</title>
+<meta name="description" content="Открой, это на минуту">
+<meta property="og:title" content="Есть одно предложение">
+<meta property="og:description" content="Открой, это на минуту">
+<meta property="og:type" content="website">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
+<style>
+/* layout: одна колонка; сверху билет, который заполняется по ходу выбора */
+:root{
+  --bg:#e8ecf8; --card:#fff; --ink:#1c2150; --muted:#59608c; --line:#c9cfea;
+  --accent:#c9245f; --on-accent:#fff; --sun:#ffd469; --on-sun:#2b2150;
+  --display:"Unbounded",system-ui,sans-serif; --body:"Golos Text",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#12142d; --card:#1d2046; --ink:#eef0ff; --muted:#a7acd6; --line:#363b6e;
+    --accent:#ff6f9c; --on-accent:#2a0716; --sun:#ffd469; --on-sun:#2b2150; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12142d; --card:#1d2046; --ink:#eef0ff; --muted:#a7acd6; --line:#363b6e;
+  --accent:#ff6f9c; --on-accent:#2a0716; --sun:#ffd469; --on-sun:#2b2150; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:20px}
+h1,h2{font-family:var(--display);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,9vw,42px);font-weight:700}
+h2{font-size:23px;font-weight:700}
+h2:focus,h1:focus{outline:none}
+p{margin:0}
+.muted{color:var(--muted)}
+.screen{display:flex;flex-direction:column;gap:18px;animation:in .35s ease}
+@keyframes in{from{transform:translateY(10px);opacity:.4}to{transform:none;opacity:1}}
+
+.stub{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sun);color:var(--on-sun);border-radius:14px;overflow:hidden}
+.stub[hidden]{display:none}
+.slot{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:8px 10px;min-width:0;border-left:2px dashed rgba(43,33,80,.35);cursor:pointer}
+.slot:first-child{border-left:0}
+.slot:disabled{cursor:default}
+.slot small{display:block;font-size:11px;opacity:.7}
+.slot b{display:block;font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid.days{grid-template-columns:repeat(3,1fr)}
+.list{display:flex;flex-direction:column;gap:10px}
+.opt{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;cursor:pointer;min-width:0}
+.opt b{display:block;font-weight:600}
+.opt small{display:block;color:var(--muted);font-size:13px}
+.opt .ico{font-size:26px;display:block;line-height:1.3}
+.days .opt{text-align:center;padding:10px 4px}
+.days .opt b{font-family:var(--display);font-size:22px}
+.opt[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.mood{display:flex;gap:14px;align-items:center}
+
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:11px 12px}
+textarea{resize:vertical;min-height:84px}
+
+.btn{font:600 16px var(--body);border-radius:999px;padding:14px 22px;border:2px solid transparent;cursor:pointer;text-align:center;text-decoration:none;display:block;width:100%}
+.btn.main{background:var(--accent);color:var(--on-accent)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px}
+.row .ghost{width:auto}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.ticket{position:relative;background:var(--card);border-radius:20px;padding:22px 20px;border:2px solid var(--line)}
+.ticket::before,.ticket::after{content:"";position:absolute;top:var(--cut,50%);width:22px;height:22px;border-radius:50%;background:var(--bg);border:2px solid var(--line)}
+.ticket::before{left:-13px;clip-path:inset(0 0 0 50%)}.ticket::after{right:-13px;clip-path:inset(0 50% 0 0)}
+.hero{--cut:41%;transform:rotate(-3deg);margin:18px 6px 8px;background:var(--sun);color:var(--on-sun);border-color:var(--sun)}
+.hero::before,.hero::after{border-color:var(--bg)}
+.hero strong{font:700 26px/1.2 var(--display);display:block}
+.hero .tear{border-top:2px dashed rgba(43,33,80,.45);margin:18px 0 12px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:8px 16px}
+dt{color:var(--muted);font-size:14px}
+dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.stamp{position:absolute;right:14px;top:-16px;transform:rotate(9deg);font:700 14px var(--display);color:var(--accent);background:var(--card);border:3px solid var(--accent);border-radius:10px;padding:6px 12px;animation:stamp .5s .25s ease backwards}
+@keyframes stamp{from{transform:rotate(-12deg) scale(2.2);opacity:0}}
+pre{white-space:pre-wrap;font:14px/1.5 var(--body);background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:12px;margin:0;user-select:all}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="stub" id="stub" aria-label="Уже выбрано" hidden></nav>
+  <div id="screen" aria-live="polite"></div>
+</main>
+<script>
+// НАСТРОЙКИ: имя получателя, подпись и твой ник в Telegram (без @)
+const CONFIG = { name: "", from: "Миша", telegram: "" };
+
+// Свободные часы по дням недели (0 = воскресенье)
+const HOURS = {
+  0:["12:00","15:00","17:00","19:00"],
+  1:["17:30","18:30","19:30","20:30"],
+  2:["16:00","17:30","19:00","20:30"],
+  3:["17:00","18:00","19:00","20:00"],
+  4:["17:00","18:00","19:00","20:00"],
+  5:["18:00","19:00","20:00"],
+  6:["15:00","17:00","19:00"]
+};
+const MOODS = [
+  ["calm","☕","Спокойное","Тепло, разговоры, никуда не спешим"],
+  ["active","⚡","Активное","Подвигаться и посоревноваться"],
+  ["surprise","🎁","Сюрприз","Всё придумаю я, тебе только прийти"]
+];
+const ACTS = {
+  calm:[["☕","Кофе и прогулка","warm"],["🎬","Кино","free"],["🎲","Кафе и настолки","free"],["🖼️","Выставка или музей","free"]],
+  active:[["⛸️","Каток","warm"],["🎳","Боулинг","free"],["🏎️","Картинг","sport"],["🧗","Скалодром","sport"]],
+  surprise:[["😌","Доверяю полностью","free"],["🪂","Только без высоты","free"],["🛋️","Только без спорта","free"],["🤫","Только без шума","free"]]
+};
+const DRESS = {
+  free:["Свободный","Что удобно, то и надевай"],
+  sport:["Спортивный","Кроссовки и свобода движений"],
+  warm:["Тёплый","Шарф и перчатки, на улице холодно"],
+  smart:["Нарядный","Есть повод принарядиться"]
+};
+const FOOD = ["Горячий шоколад","Пицца","Суши","Десерт","Решим на месте"];
+
+let s = {step:0,day:"",time:"",mood:"",act:"",own:"",dress:"",touched:false,food:[],wish:"",thinking:false,copyFail:false,copied:false};
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = v => { const [y,m,d] = v.split("-").map(Number); return new Date(y,m-1,d); };
+const fmt = (v,o) => parse(v).toLocaleDateString("ru-RU",o);
+const plus = n => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; };
+const longDay = () => s.day ? fmt(s.day,{weekday:"long",day:"numeric",month:"long"}) : "";
+const plan = () => s.own.trim() || s.act;
+const moodName = () => (MOODS.find(m => m[0]===s.mood)||[])[2] || "";
+const planText = () => s.mood==="surprise" ? "Сюрприз" : plan();
+const recommend = () => ((ACTS[s.mood]||[]).find(a => a[1]===s.act && !s.own.trim())||[])[2] || "free";
+
+const opt = (act,val,on,inner,cls="") =>
+  `<button type="button" class="opt ${cls}" data-do="${act}" data-v="${esc(val)}" aria-pressed="${on}">${inner}</button>`;
+const nav = (ok,label="Дальше") =>
+  `<div class="row"><button type="button" class="btn ghost" data-do="back">Назад</button><button type="button" class="btn main" id="next" data-do="next" ${ok?"":"disabled"}>${label}</button></div>`;
+const head = (t,sub) => `<div><h2 tabindex="-1">${t}</h2>${sub?`<p class="muted">${sub}</p>`:""}</div>`;
+
+function summary(){
+  const rows = [["День",longDay()],["Время",s.time],["Настроение",moodName()]];
+  if (s.mood==="surprise") rows.push(["Условие",s.act]); else rows.push(["План",plan()]);
+  rows.push(["Стиль",DRESS[s.dress][0]]);
+  if (s.food.length) rows.push(["Вкусное",s.food.join(", ")]);
+  if (s.wish.trim()) rows.push(["Пожелание",s.wish.trim()]);
+  return rows;
+}
+
+const screens = [
+  () => `<h1 tabindex="-1">${CONFIG.name?esc(CONFIG.name)+", есть":"Есть"} одно предложение</h1>
+    <div class="ticket hero"><strong>Билет на двоих</strong><div class="tear"></div><p>День, время и план выбираешь ты. Организацию беру на себя.</p></div>
+    <p class="muted">Пара вопросов, это займёт минуту.<br>С теплом, ${esc(CONFIG.from)}</p>
+    <button type="button" class="btn main" data-do="next">Интересно, показывай</button>
+    <button type="button" class="btn ghost" data-do="think">Надо подумать</button>
+    ${s.thinking?`<p class="muted">Конечно, не тороплю. Страница никуда не денется.</p>`:""}`,
+
+  () => {
+    let h = "";
+    for (let i=1;i<=9;i++){
+      const v = iso(plus(i));
+      h += opt("day",v,s.day===v,`<small>${fmt(v,{weekday:"short"})}</small><b>${parse(v).getDate()}</b><small>${fmt(v,{day:"numeric",month:"short"}).replace(/^\d+\s/,"")}</small>`);
+    }
+    return head("Какой день?") + `<div class="grid days">${h}</div>
+      <div><label for="otherDay">Или другой день</label><input type="date" id="otherDay" min="${iso(plus(1))}" value="${s.day}"></div>` + nav(s.day);
+  },
+
+  () => head("Во сколько?",esc(longDay())) +
+    `<div class="grid">${HOURS[parse(s.day).getDay()].map(t => opt("time",t,s.time===t,`<b>${t}</b>`)).join("")}</div>
+     <div><label for="otherTime">Или своё время</label><input type="time" id="otherTime" value="${s.time}"></div>` + nav(s.time),
+
+  () => head("Какое настроение?") +
+    `<div class="list">${MOODS.map(m => opt("mood",m[0],s.mood===m[0],`<span class="ico">${m[1]}</span><span><b>${m[2]}</b><small>${m[3]}</small></span>`,"mood")).join("")}</div>` + nav(s.mood),
+
+  () => {
+    const sur = s.mood==="surprise";
+    return head(sur?"Есть ограничения?":"Чем займёмся?", sur?"Остальное останется в секрете":"") +
+      `<div class="grid">${ACTS[s.mood].map(a => opt("act",a[1],s.act===a[1] && !s.own.trim(),`<span class="ico">${a[0]}</span><b>${a[1]}</b>`)).join("")}</div>` +
+      (sur?"":`<div><label for="own">Или своя идея</label><input id="own" maxlength="80" value="${esc(s.own)}" placeholder="Например, ярмарка"></div>`) +
+      nav(plan());
+  },
+
+  () => head("Как оденемся?","Я отметил, что подойдёт под план. Можно поменять.") +
+    `<div class="grid">${Object.entries(DRESS).map(([k,d]) => opt("dress",k,s.dress===k,`<b>${d[0]}</b><small>${d[1]}</small>`)).join("")}</div>` + nav(s.dress),
+
+  () => head("И пара мелочей","Можно пропустить") +
+    `<p>Что вкусного добавить?</p>
+     <div class="grid">${FOOD.map(f => opt("food",f,s.food.includes(f),`<b>${f}</b>`)).join("")}</div>
+     <div><label for="wish">Пожелание или то, чего точно не хочется</label><textarea id="wish" maxlength="300">${esc(s.wish)}</textarea></div>` + nav(true,"Готово"),
+
+  () => {
+    const rows = summary();
+    const text = rows.map(r => r[0]+": "+r[1]).join("\n");
+    const enc = encodeURIComponent;
+    const tg = CONFIG.telegram
+      ? `https://t.me/${CONFIG.telegram}?text=${enc("Мой ответ 💌\n"+text)}`
+      : `https://t.me/share/url?url=${enc("Мой ответ 💌")}&text=${enc(text)}`;
+    const [h,m] = s.time.split(":").map(Number);
+    const a = parse(s.day); a.setHours(h,m);
+    const b = new Date(a.getTime()+2*3600000);
+    const stamp = d => iso(d).replace(/-/g,"")+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
+    const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Наш план: "+planText())}&dates=${stamp(a)}/${stamp(b)}&ctz=Europe/Warsaw&details=${enc(text)}`;
+    return head("Отличный выбор!","Осталось отправить ответ, иначе я его не увижу.") +
+      `<div class="ticket" style="--cut:46%"><span class="stamp">РЕШЕНО</span><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>
+       <a class="btn main" href="${esc(tg)}" target="_blank" rel="noopener">Отправить ответ в Telegram</a>
+       <button type="button" class="btn ghost" data-do="copy">${s.copied?"Скопировано":"Скопировать ответ"}</button>
+       ${s.copyFail?`<p class="muted">Скопировать не вышло. Выдели текст ниже вручную.</p><pre>${esc(text)}</pre>`:""}
+       <a class="btn ghost" href="${esc(cal)}" target="_blank" rel="noopener">Добавить в Google Календарь</a>
+       <button type="button" class="btn ghost" data-do="edit">Изменить выбор</button>`;
+  }
+];
+
+function stub(){
+  const el = $("stub");
+  el.hidden = s.step===0 || s.step===7;
+  const items = [["День",s.day?fmt(s.day,{day:"numeric",month:"short"}):"",1],["Время",s.time,2],["План",s.mood?(planText()||moodName()):"",3],["Стиль",s.dress?DRESS[s.dress][0]:"",5]];
+  el.innerHTML = items.map(([n,v,to]) => `<button type="button" class="slot" data-do="go" data-v="${to}" ${v && to<s.step?"":"disabled"}><small>${n}</small><b>${v?esc(v):"?"}</b></button>`).join("");
+}
+
+function render(moved){
+  const f = document.activeElement;
+  const key = f && f.dataset && f.dataset.do ? [f.dataset.do,f.dataset.v] : null;
+  stub();
+  $("screen").innerHTML = `<section class="screen" ${moved?"":'style="animation:none"'}>${screens[s.step]()}</section>`;
+  if (moved){
+    window.scrollTo(0,0);
+    $("screen").querySelector("h1,h2").focus({preventScroll:true});
+  } else if (key){
+    const same = [...document.querySelectorAll("[data-do]")].find(e => e.dataset.do===key[0] && e.dataset.v===key[1]);
+    if (same) same.focus({preventScroll:true});
+  }
+}
+
+function go(step){
+  // не пускаем дальше, пока не заполнено нужное для этого шага
+  if (step>1 && !s.day) step = 1;
+  else if (step>2 && !s.time) step = 2;
+  else if (step>3 && !s.mood) step = 3;
+  else if (step>4 && !plan()) step = 4;
+  if (step===5 && !s.touched) s.dress = recommend();
+  if (step===7 && !s.dress) s.dress = recommend();
+  s.step = step; s.copied = false; s.copyFail = false;
+  render(true);
+}
+
+function setDay(v){
+  if (v && v < iso(plus(1))) v = "";
+  if (v !== s.day) s.time = "";
+  s.day = v;
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-do]");
+  if (!t) return;
+  const act = t.dataset.do, v = t.dataset.v;
+  if (act==="next") return go(s.step+1);
+  if (act==="back") return go(s.step-1);
+  if (act==="go") return go(Number(v));
+  if (act==="edit") return go(1);
+  if (act==="copy"){
+    const text = "Мой ответ 💌\n" + summary().map(r => r[0]+": "+r[1]).join("\n");
+    const fail = () => { s.copyFail = true; render(); };
+    try { navigator.clipboard.writeText(text).then(() => { s.copied = true; render(); }, fail); }
+    catch (err) { fail(); }
+    return;
+  }
+  if (act==="think") s.thinking = true;
+  if (act==="day") setDay(v);
+  if (act==="time") s.time = v;
+  if (act==="mood" && s.mood!==v){ s.mood = v; s.act = ""; s.own = ""; s.touched = false; s.dress = ""; }
+  if (act==="act"){ s.act = v; s.own = ""; }
+  if (act==="dress"){ s.dress = v; s.touched = true; }
+  if (act==="food") s.food = s.food.includes(v) ? s.food.filter(x => x!==v) : [...s.food, v];
+  render();
+});
+
+document.addEventListener("input", e => {
+  const {id,value} = e.target;
+  if (id==="wish") s.wish = value;
+  if (id==="own"){
+    s.own = value; if (value.trim()) s.act = "";
+    document.querySelectorAll('[data-do="act"]').forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v===s.act)));
+    $("next").disabled = !plan();
+    stub();
+  }
+});
+
+document.addEventListener("change", e => {
+  const {id,value} = e.target;
+  if (id==="otherDay"){ setDay(value); render(); }
+  if (id==="otherTime"){ s.time = value; render(); }
+});
+
+function start(saved){
+  if (saved && typeof saved.step==="number") s = {...s,...saved};
+  render(false);
+}
+window.claude?.hot?.snapshot(() => s);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
