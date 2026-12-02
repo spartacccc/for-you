@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Є одна пропозиція</title>
-<meta name="description" content="Відкрий, це на хвилинку">
-<meta property="og:title" content="Є одна пропозиція">
-<meta property="og:description" content="Відкрий, це на хвилинку">
+<title>Есть одно предложение</title>
+<meta name="description" content="Открой, это на минуту">
+<meta property="og:title" content="Есть одно предложение">
+<meta property="og:description" content="Открой, это на минуту">
 <meta property="og:type" content="website">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎟️</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=Unbounded:wght@500;700&display=swap">
 <style>
-/* layout: одна колонка; зверху квиток, який заповнюється під час вибору */
+/* layout: одна колонка; сверху билет, который заполняется по ходу выбора */
 :root{
   --bg:#e8ecf8; --card:#fff; --ink:#1c2150; --muted:#59608c; --line:#c9cfea;
   --accent:#c9245f; --on-accent:#fff; --sun:#ffd469; --on-sun:#2b2150;
@@ -91,14 +91,14 @@ pre{white-space:pre-wrap;font:14px/1.5 var(--body);background:var(--card);border
 </head>
 <body>
 <main class="wrap">
-  <nav class="stub" id="stub" aria-label="Уже обрано" hidden></nav>
+  <nav class="stub" id="stub" aria-label="Уже выбрано" hidden></nav>
   <div id="screen" aria-live="polite"></div>
 </main>
 <script>
-// НАЛАШТУВАННЯ: ім'я отримувача, підпис і твій нік у Telegram (без @)
-const CONFIG = { name: "", from: "Міша", telegram: "Fred_Spartak" };
+// НАСТРОЙКИ: имя получателя, подпись и твой ник в Telegram (без @)
+const CONFIG = { name: "", from: "Миша", telegram: "Fred_Spartak" };
 
-// Вільні години за днями тижня (0 = неділя)
+// Свободные часы по дням недели (0 = воскресенье)
 const HOURS = {
   0:["12:00","15:00","17:00","19:00"],
   2:["16:00","17:30","19:00","20:30"],
@@ -107,22 +107,22 @@ const HOURS = {
   6:["15:00","17:00","19:00"]
 };
 const MOODS = [
-  ["calm","☕","Спокійний","Тепло, розмови, нікуди не поспішаємо"],
-  ["active","⚡","Активний","Порухатися й позмагатися"],
-  ["surprise","🎁","Сюрприз","Усе придумаю я, тобі лише прийти"]
+  ["calm","☕","Спокойное","Тепло, разговоры, никуда не спешим"],
+  ["active","⚡","Активное","Подвигаться и посоревноваться"],
+  ["surprise","🎁","Сюрприз","Всё придумаю я, тебе только прийти"]
 ];
 const ACTS = {
-  calm:[["☕","Кава і прогулянка","warm"],["🎬","Кіно","free"],["🎲","Кафе і настільні ігри","free"],["🖼️","Виставка або музей","free"]],
-  active:[["⛸️","Ковзанка","warm"],["🎳","Боулінг","free"],["🏎️","Картинг","sport"],["🧗","Скеледром","sport"]],
-  surprise:[["😌","Повністю довіряю","free"],["🪂","Тільки без висоти","free"],["🛋️","Тільки без спорту","free"],["🤫","Тільки без шуму","free"]]
+  calm:[["☕","Кофе и прогулка","warm"],["🎬","Кино","free"],["🎲","Кафе и настольные игры","free"],["🖼️","Выставка или музей","free"]],
+  active:[["⛸️","Каток","warm"],["🎳","Боулинг","free"],["🏎️","Картинг","sport"],["🧗","Скалодром","sport"]],
+  surprise:[["😌","Доверяю полностью","free"],["🪂","Только без высоты","free"],["🛋️","Только без спорта","free"],["🤫","Только без шума","free"]]
 };
 const DRESS = {
-  free:["Вільний","Що зручно, те й одягай"],
-  sport:["Спортивний","Кросівки і свобода рухів"],
-  warm:["Теплий","Шарф і рукавички, надворі холодно"],
-  smart:["Ошатний","Є привід причепуритися"]
+  free:["Свободный","Что удобно, то и надевай"],
+  sport:["Спортивный","Кроссовки и свобода движений"],
+  warm:["Тёплый","Шарф и перчатки, на улице холодно"],
+  smart:["Нарядный","Есть повод принарядиться"]
 };
-const FOOD = ["Гарячий шоколад","Піца","Суші","Десерт","Вирішимо на місці"];
+const FOOD = ["Горячий шоколад","Пицца","Суши","Десерт","Решим на месте"];
 
 let s = {step:0,day:"",time:"",mood:"",act:"",own:"",dress:"",touched:false,food:[],wish:"",thinking:false,copyFail:false,copied:false,busy:false};
 
@@ -131,7 +131,7 @@ const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const pad = n => String(n).padStart(2,"0");
 const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse = v => { const [y,m,d] = v.split("-").map(Number); return new Date(y,m-1,d); };
-const fmt = (v,o) => parse(v).toLocaleDateString("uk-UA",o);
+const fmt = (v,o) => parse(v).toLocaleDateString("ru-RU",o);
 const plus = n => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; };
 const isFree = v => parse(v).getDay() in HOURS;
 const longDay = () => s.day ? fmt(s.day,{weekday:"long",day:"numeric",month:"long"}) : "";
@@ -142,26 +142,26 @@ const recommend = () => ((ACTS[s.mood]||[]).find(a => a[1]===s.act && !s.own.tri
 
 const opt = (act,val,on,inner,cls="") =>
   `<button type="button" class="opt ${cls}" data-do="${act}" data-v="${esc(val)}" aria-pressed="${on}">${inner}</button>`;
-const nav = (ok,label="Далі") =>
+const nav = (ok,label="Дальше") =>
   `<div class="row"><button type="button" class="btn ghost" data-do="back">Назад</button><button type="button" class="btn main" id="next" data-do="next" ${ok?"":"disabled"}>${label}</button></div>`;
 const head = (t,sub) => `<div><h2 tabindex="-1">${t}</h2>${sub?`<p class="muted">${sub}</p>`:""}</div>`;
 
 function summary(){
-  const rows = [["День",longDay()],["Час",s.time],["Настрій",moodName()]];
-  if (s.mood==="surprise") rows.push(["Умова",s.act]); else rows.push(["План",plan()]);
+  const rows = [["День",longDay()],["Время",s.time],["Настроение",moodName()]];
+  if (s.mood==="surprise") rows.push(["Условие",s.act]); else rows.push(["План",plan()]);
   rows.push(["Стиль",DRESS[s.dress][0]]);
-  if (s.food.length) rows.push(["Смачне",s.food.join(", ")]);
-  if (s.wish.trim()) rows.push(["Побажання",s.wish.trim()]);
+  if (s.food.length) rows.push(["Вкусное",s.food.join(", ")]);
+  if (s.wish.trim()) rows.push(["Пожелание",s.wish.trim()]);
   return rows;
 }
 
 const screens = [
-  () => `<h1 tabindex="-1">${CONFIG.name?esc(CONFIG.name)+", є":"Є"} одна пропозиція</h1>
-    <div class="ticket hero"><strong>Квиток на двох</strong><div class="tear"></div><p>День, час і план обираєш ти. Організацію беру на себе.</p></div>
-    <p class="muted">Кілька запитань, це займе хвилину.<br>З теплом, ${esc(CONFIG.from)}</p>
-    <button type="button" class="btn main" data-do="next">Цікаво, показуй</button>
-    <button type="button" class="btn ghost" data-do="think">Треба подумати</button>
-    ${s.thinking?`<p class="muted">Звісно, не кваплю. Сторінка нікуди не дінеться.</p>`:""}`,
+  () => `<h1 tabindex="-1">${CONFIG.name?esc(CONFIG.name)+", есть":"Есть"} одно предложение</h1>
+    <div class="ticket hero"><strong>Билет на двоих</strong><div class="tear"></div><p>День, время и план выбираешь ты. Организацию беру на себя.</p></div>
+    <p class="muted">Пара вопросов, это займёт минуту.<br>С теплом, ${esc(CONFIG.from)}</p>
+    <button type="button" class="btn main" data-do="next">Интересно, показывай</button>
+    <button type="button" class="btn ghost" data-do="think">Надо подумать</button>
+    ${s.thinking?`<p class="muted">Конечно, не тороплю. Страница никуда не денется.</p>`:""}`,
 
   () => {
     let h = "", n = 0;
@@ -171,59 +171,59 @@ const screens = [
       n++;
       h += opt("day",v,s.day===v,`<small>${fmt(v,{weekday:"short"})}</small><b>${parse(v).getDate()}</b><small>${fmt(v,{day:"numeric",month:"short"}).replace(/^\d+\s/,"")}</small>`);
     }
-    return head("Який день?") + `<div class="grid days">${h}</div>
-      <div><label for="otherDay">Або інший день</label><input type="date" id="otherDay" min="${iso(plus(1))}" value="${s.day}"></div>` + (s.busy?`<p class="muted">У понеділок і середу я зайнятий. Обери інший день.</p>`:"") + nav(s.day);
+    return head("Какой день?") + `<div class="grid days">${h}</div>
+      <div><label for="otherDay">Или другой день</label><input type="date" id="otherDay" min="${iso(plus(1))}" value="${s.day}"></div>` + (s.busy?`<p class="muted">В понедельник и среду я занят. Выбери другой день.</p>`:"") + nav(s.day);
   },
 
-  () => head("О котрій?",esc(longDay())) +
+  () => head("Во сколько?",esc(longDay())) +
     `<div class="grid">${HOURS[parse(s.day).getDay()].map(t => opt("time",t,s.time===t,`<b>${t}</b>`)).join("")}</div>
-     <div><label for="otherTime">Або свій час</label><input type="time" id="otherTime" value="${s.time}"></div>` + nav(s.time),
+     <div><label for="otherTime">Или своё время</label><input type="time" id="otherTime" value="${s.time}"></div>` + nav(s.time),
 
-  () => head("Який настрій?") +
+  () => head("Какое настроение?") +
     `<div class="list">${MOODS.map(m => opt("mood",m[0],s.mood===m[0],`<span class="ico">${m[1]}</span><span><b>${m[2]}</b><small>${m[3]}</small></span>`,"mood")).join("")}</div>` + nav(s.mood),
 
   () => {
     const sur = s.mood==="surprise";
-    return head(sur?"Є обмеження?":"Чим займемося?", sur?"Решта залишиться в таємниці":"") +
+    return head(sur?"Есть ограничения?":"Чем займёмся?", sur?"Остальное останется в секрете":"") +
       `<div class="grid">${ACTS[s.mood].map(a => opt("act",a[1],s.act===a[1] && !s.own.trim(),`<span class="ico">${a[0]}</span><b>${a[1]}</b>`)).join("")}</div>` +
-      (sur?"":`<div><label for="own">Або своя ідея</label><input id="own" maxlength="80" value="${esc(s.own)}" placeholder="Наприклад, ярмарок"></div>`) +
+      (sur?"":`<div><label for="own">Или своя идея</label><input id="own" maxlength="80" value="${esc(s.own)}" placeholder="Например, ярмарка"></div>`) +
       nav(plan());
   },
 
-  () => head("Як одягнемося?","Я позначив, що підійде під план. Можна змінити.") +
+  () => head("Как оденемся?","Я отметил, что подойдёт под план. Можно поменять.") +
     `<div class="grid">${Object.entries(DRESS).map(([k,d]) => opt("dress",k,s.dress===k,`<b>${d[0]}</b><small>${d[1]}</small>`)).join("")}</div>` + nav(s.dress),
 
-  () => head("І ще кілька дрібниць","Можна пропустити") +
-    `<p>Що смачного додати?</p>
+  () => head("И пара мелочей","Можно пропустить") +
+    `<p>Что вкусного добавить?</p>
      <div class="grid">${FOOD.map(f => opt("food",f,s.food.includes(f),`<b>${f}</b>`)).join("")}</div>
-     <div><label for="wish">Побажання або те, чого точно не хочеться</label><textarea id="wish" maxlength="300">${esc(s.wish)}</textarea></div>` + nav(true,"Готово"),
+     <div><label for="wish">Пожелание или то, чего точно не хочется</label><textarea id="wish" maxlength="300">${esc(s.wish)}</textarea></div>` + nav(true,"Готово"),
 
   () => {
     const rows = summary();
     const text = rows.map(r => r[0]+": "+r[1]).join("\n");
     const enc = encodeURIComponent;
     const tg = CONFIG.telegram
-      ? `https://t.me/${CONFIG.telegram}?text=${enc("Моя відповідь 💌\n"+text)}`
-      : `https://t.me/share/url?url=${enc("Моя відповідь 💌")}&text=${enc(text)}`;
+      ? `https://t.me/${CONFIG.telegram}?text=${enc("Мой ответ 💌\n"+text)}`
+      : `https://t.me/share/url?url=${enc("Мой ответ 💌")}&text=${enc(text)}`;
     const [h,m] = s.time.split(":").map(Number);
     const a = parse(s.day); a.setHours(h,m);
     const b = new Date(a.getTime()+2*3600000);
     const stamp = d => iso(d).replace(/-/g,"")+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
     const cal = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${enc("Наш план: "+planText())}&dates=${stamp(a)}/${stamp(b)}&ctz=Europe/Warsaw&details=${enc(text)}`;
-    return head("Чудовий вибір!","Залишилося надіслати відповідь, інакше вона до мене не дійде.") +
-      `<div class="ticket" style="--cut:46%"><span class="stamp">ВИРІШЕНО</span><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>
-       <a class="btn main" href="${esc(tg)}" target="_blank" rel="noopener">Надіслати відповідь у Telegram</a>
-       <button type="button" class="btn ghost" data-do="copy">${s.copied?"Скопійовано":"Скопіювати відповідь"}</button>
-       ${s.copyFail?`<p class="muted">Не вдалося скопіювати. Виділи текст нижче вручну.</p><pre>${esc(text)}</pre>`:""}
-       <a class="btn ghost" href="${esc(cal)}" target="_blank" rel="noopener">Додати в Google Календар</a>
-       <button type="button" class="btn ghost" data-do="edit">Змінити вибір</button>`;
+    return head("Отличный выбор!","Осталось отправить ответ, иначе я его не увижу.") +
+      `<div class="ticket" style="--cut:46%"><span class="stamp">РЕШЕНО</span><dl>${rows.map(r => `<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl></div>
+       <a class="btn main" href="${esc(tg)}" target="_blank" rel="noopener">Отправить ответ в Telegram</a>
+       <button type="button" class="btn ghost" data-do="copy">${s.copied?"Скопировано":"Скопировать ответ"}</button>
+       ${s.copyFail?`<p class="muted">Скопировать не вышло. Выдели текст ниже вручную.</p><pre>${esc(text)}</pre>`:""}
+       <a class="btn ghost" href="${esc(cal)}" target="_blank" rel="noopener">Добавить в Google Календарь</a>
+       <button type="button" class="btn ghost" data-do="edit">Изменить выбор</button>`;
   }
 ];
 
 function stub(){
   const el = $("stub");
   el.hidden = s.step===0 || s.step===7;
-  const items = [["День",s.day?fmt(s.day,{day:"numeric",month:"short"}):"",1],["Час",s.time,2],["План",s.mood?(planText()||moodName()):"",3],["Стиль",s.dress?DRESS[s.dress][0]:"",5]];
+  const items = [["День",s.day?fmt(s.day,{day:"numeric",month:"short"}):"",1],["Время",s.time,2],["План",s.mood?(planText()||moodName()):"",3],["Стиль",s.dress?DRESS[s.dress][0]:"",5]];
   el.innerHTML = items.map(([n,v,to]) => `<button type="button" class="slot" data-do="go" data-v="${to}" ${v && to<s.step?"":"disabled"}><small>${n}</small><b>${v?esc(v):"?"}</b></button>`).join("");
 }
 
@@ -242,7 +242,7 @@ function render(moved){
 }
 
 function go(step){
-  // не пускаємо далі, поки не заповнено потрібне для цього кроку
+  // не пускаем дальше, пока не заполнено нужное для этого шага
   if (step>1 && !s.day) step = 1;
   else if (step>2 && !s.time) step = 2;
   else if (step>3 && !s.mood) step = 3;
@@ -269,7 +269,7 @@ document.addEventListener("click", e => {
   if (act==="go") return go(Number(v));
   if (act==="edit") return go(1);
   if (act==="copy"){
-    const text = "Моя відповідь 💌\n" + summary().map(r => r[0]+": "+r[1]).join("\n");
+    const text = "Мой ответ 💌\n" + summary().map(r => r[0]+": "+r[1]).join("\n");
     const fail = () => { s.copyFail = true; render(); };
     try { navigator.clipboard.writeText(text).then(() => { s.copied = true; render(); }, fail); }
     catch (err) { fail(); }
