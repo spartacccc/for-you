@@ -124,7 +124,7 @@ const DRESS = {
 };
 const FOOD = ["Горячий шоколад","Пицца","Суши","Десерт","Решим на месте"];
 
-let s = {step:0,day:"",time:"",mood:"",act:"",own:"",dress:"",touched:false,food:[],wish:"",thinking:false,copyFail:false,copied:false,busy:false};
+let s = {step:0,day:"",time:"",mood:"",act:"",own:"",dress:"",touched:false,food:[],wish:"",thinking:false,copyFail:false,copied:false,busy:"",late:false};
 
 const $ = id => document.getElementById(id);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -133,7 +133,23 @@ const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const parse = v => { const [y,m,d] = v.split("-").map(Number); return new Date(y,m-1,d); };
 const fmt = (v,o) => parse(v).toLocaleDateString("ru-RU",o);
 const plus = n => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+n); return d; };
-const isFree = v => parse(v).getDay() in HOURS;
+const nowHM = () => { const d = new Date(); return pad(d.getHours())+":"+pad(d.getMinutes()); };
+const slots = v => (HOURS[parse(v).getDay()]||[]).filter(t => v !== iso(plus(0)) || t > nowHM());
+// Занят с 9 по 15 декабря включительно
+const BREAK = ["2026-12-09","2026-12-15"];
+const BUSY = {
+  range:"С 9 по 15 декабря я занят. Выбери другой день.",
+  week:"В понедельник и среду я занят. Выбери другой день.",
+  late:"На сегодня время уже вышло. Выбери другой день."
+};
+const whyNot = v => {
+  if (v < iso(plus(0))) return "";
+  if (v >= BREAK[0] && v <= BREAK[1]) return "range";
+  if (!(parse(v).getDay() in HOURS)) return "week";
+  if (!slots(v).length) return "late";
+  return "";
+};
+const isFree = v => v >= iso(plus(0)) && !whyNot(v);
 const longDay = () => s.day ? fmt(s.day,{weekday:"long",day:"numeric",month:"long"}) : "";
 const plan = () => s.own.trim() || s.act;
 const moodName = () => (MOODS.find(m => m[0]===s.mood)||[])[2] || "";
@@ -165,19 +181,19 @@ const screens = [
 
   () => {
     let h = "", n = 0;
-    for (let i=1;n<9;i++){
+    for (let i=0;n<9;i++){
       const v = iso(plus(i));
       if (!isFree(v)) continue;
       n++;
-      h += opt("day",v,s.day===v,`<small>${fmt(v,{weekday:"short"})}</small><b>${parse(v).getDate()}</b><small>${fmt(v,{day:"numeric",month:"short"}).replace(/^\d+\s/,"")}</small>`);
+      h += opt("day",v,s.day===v,`<small>${i===0?"сегодня":fmt(v,{weekday:"short"})}</small><b>${parse(v).getDate()}</b><small>${fmt(v,{day:"numeric",month:"short"}).replace(/^\d+\s/,"")}</small>`);
     }
     return head("Какой день?") + `<div class="grid days">${h}</div>
-      <div><label for="otherDay">Или другой день</label><input type="date" id="otherDay" min="${iso(plus(1))}" value="${s.day}"></div>` + (s.busy?`<p class="muted">В понедельник и среду я занят. Выбери другой день.</p>`:"") + nav(s.day);
+      <div><label for="otherDay">Или другой день</label><input type="date" id="otherDay" min="${iso(plus(0))}" value="${s.day}"></div>` + (s.busy?`<p class="muted">${BUSY[s.busy]}</p>`:"") + nav(s.day);
   },
 
   () => head("Во сколько?",esc(longDay())) +
-    `<div class="grid">${HOURS[parse(s.day).getDay()].map(t => opt("time",t,s.time===t,`<b>${t}</b>`)).join("")}</div>
-     <div><label for="otherTime">Или своё время</label><input type="time" id="otherTime" value="${s.time}"></div>` + nav(s.time),
+    `<div class="grid">${slots(s.day).map(t => opt("time",t,s.time===t,`<b>${t}</b>`)).join("")}</div>
+     <div><label for="otherTime">Или своё время</label><input type="time" id="otherTime" value="${s.time}"></div>` + (s.late?`<p class="muted">Это время уже прошло. Выбери другое.</p>`:"") + nav(s.time),
 
   () => head("Какое настроение?") +
     `<div class="list">${MOODS.map(m => opt("mood",m[0],s.mood===m[0],`<span class="ico">${m[1]}</span><span><b>${m[2]}</b><small>${m[3]}</small></span>`,"mood")).join("")}</div>` + nav(s.mood),
@@ -249,14 +265,14 @@ function go(step){
   else if (step>4 && !plan()) step = 4;
   if (step===5 && !s.touched) s.dress = recommend();
   if (step===7 && !s.dress) s.dress = recommend();
-  s.step = step; s.copied = false; s.copyFail = false;
+  s.step = step; s.copied = false; s.copyFail = false; s.late = false;
   render(true);
 }
 
 function setDay(v){
-  s.busy = v >= iso(plus(1)) && !isFree(v);
-  if (v && (v < iso(plus(1)) || s.busy)) v = "";
-  if (v !== s.day) s.time = "";
+  s.busy = v ? whyNot(v) : "";
+  if (v && (v < iso(plus(0)) || s.busy)) v = "";
+  if (v !== s.day) { s.time = ""; s.late = false; }
   s.day = v;
 }
 
@@ -299,7 +315,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const {id,value} = e.target;
   if (id==="otherDay"){ setDay(value); render(); }
-  if (id==="otherTime"){ s.time = value; render(); }
+  if (id==="otherTime"){ s.late = !!value && s.day===iso(plus(0)) && value <= nowHM(); s.time = s.late ? "" : value; render(); }
 });
 
 function start(saved){
